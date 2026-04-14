@@ -961,6 +961,17 @@ describe('parser', () => {
     expect(comment.children[0].text).toBe('<!--comment-->')
   })
 
+  it('handles missing end tags in plain text elements', () => {
+    const options = extend({}, baseOptions)
+    const ast = parse('<textarea>hello<div>world', options)
+
+    expect(ast.tag).toBe('textarea')
+    expect(ast.children.length).toBe(1)
+    expect(ast.children[0].type).toBe(3)
+    expect(ast.children[0].text).toBe('hello<div>world')
+    expect('tag <textarea> has no matching end tag.').toHaveBeenWarned()
+  })
+
   // #5526
   it('should not decode text in script tags', () => {
     const options = extend({}, baseOptions)

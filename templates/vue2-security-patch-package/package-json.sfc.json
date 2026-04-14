@@ -1,0 +1,12 @@
+{
+  "dependencies": {
+    "vue": "2.7.16"
+  },
+  "devDependencies": {
+    "@vue/compiler-sfc": "2.7.16",
+    "patch-package": "^8.0.0"
+  },
+  "scripts": {
+    "postinstall": "patch-package"
+  }
+}

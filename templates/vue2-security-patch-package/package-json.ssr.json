@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "vue": "2.7.16"
+  },
+  "devDependencies": {
+    "@vue/compiler-sfc": "2.7.16",
+    "patch-package": "^8.0.0",
+    "vue-server-renderer": "2.7.16",
+    "vue-template-compiler": "2.7.16"
+  },
+  "scripts": {
+    "postinstall": "patch-package"
+  }
+}

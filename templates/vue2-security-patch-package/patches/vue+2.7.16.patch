@@ -1,0 +1,376 @@
+diff --git a/node_modules/vue/dist/vue.common.dev.js b/node_modules/vue/dist/vue.common.dev.js
+index 8996405..d806c31 100644
+--- a/node_modules/vue/dist/vue.common.dev.js
++++ b/node_modules/vue/dist/vue.common.dev.js
+@@ -9521,28 +9521,36 @@ function parseHTML(html, options) {
+             }
+         }
+         else {
+-            let endTagLength = 0;
+             const stackedTag = lastTag.toLowerCase();
+-            const reStackedTag = reCache[stackedTag] ||
+-                (reCache[stackedTag] = new RegExp('([\\s\\S]*?)(</' + stackedTag + '[^>]*>)', 'i'));
+-            const rest = html.replace(reStackedTag, function (all, text, endTag) {
+-                endTagLength = endTag.length;
+-                if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
+-                    text = text
+-                        .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-                        .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
+-                }
+-                if (shouldIgnoreFirstNewline(stackedTag, text)) {
+-                    text = text.slice(1);
+-                }
+-                if (options.chars) {
+-                    options.chars(text);
+-                }
+-                return '';
+-            });
+-            index += html.length - rest.length;
+-            html = rest;
+-            parseEndTag(stackedTag, index - endTagLength, index);
++            const lowerHTML = html.toLowerCase();
++            const stackedTagClose = `</${stackedTag}`;
++            const endTagStart = lowerHTML.indexOf(stackedTagClose);
++            const endTagEnd = endTagStart >= 0
++                ? html.indexOf('>', endTagStart + stackedTagClose.length)
++                : -1;
++            const hasEndTag = endTagStart >= 0 && endTagEnd >= 0;
++            const textEnd = hasEndTag ? endTagStart : html.length;
++            let text = html.slice(0, textEnd);
++            if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
++                text = text
++                    .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++                    .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
++            }
++            if (shouldIgnoreFirstNewline(stackedTag, text)) {
++                text = text.slice(1);
++            }
++            if (options.chars) {
++                options.chars(text);
++            }
++            if (hasEndTag) {
++                const endTagLength = endTagEnd - endTagStart + 1;
++                advance(endTagEnd + 1);
++                parseEndTag(stackedTag, index - endTagLength, index);
++            }
++            else {
++                advance(html.length);
++                parseEndTag(stackedTag, index, index);
++            }
+         }
+         if (html === last) {
+             options.chars && options.chars(html);
+diff --git a/node_modules/vue/dist/vue.esm.browser.js b/node_modules/vue/dist/vue.esm.browser.js
+index 69ee1f3..134575d 100644
+--- a/node_modules/vue/dist/vue.esm.browser.js
++++ b/node_modules/vue/dist/vue.esm.browser.js
+@@ -9453,28 +9453,36 @@ function parseHTML(html, options) {
+             }
+         }
+         else {
+-            let endTagLength = 0;
+             const stackedTag = lastTag.toLowerCase();
+-            const reStackedTag = reCache[stackedTag] ||
+-                (reCache[stackedTag] = new RegExp('([\\s\\S]*?)(</' + stackedTag + '[^>]*>)', 'i'));
+-            const rest = html.replace(reStackedTag, function (all, text, endTag) {
+-                endTagLength = endTag.length;
+-                if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
+-                    text = text
+-                        .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-                        .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
+-                }
+-                if (shouldIgnoreFirstNewline(stackedTag, text)) {
+-                    text = text.slice(1);
+-                }
+-                if (options.chars) {
+-                    options.chars(text);
+-                }
+-                return '';
+-            });
+-            index += html.length - rest.length;
+-            html = rest;
+-            parseEndTag(stackedTag, index - endTagLength, index);
++            const lowerHTML = html.toLowerCase();
++            const stackedTagClose = `</${stackedTag}`;
++            const endTagStart = lowerHTML.indexOf(stackedTagClose);
++            const endTagEnd = endTagStart >= 0
++                ? html.indexOf('>', endTagStart + stackedTagClose.length)
++                : -1;
++            const hasEndTag = endTagStart >= 0 && endTagEnd >= 0;
++            const textEnd = hasEndTag ? endTagStart : html.length;
++            let text = html.slice(0, textEnd);
++            if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
++                text = text
++                    .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++                    .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
++            }
++            if (shouldIgnoreFirstNewline(stackedTag, text)) {
++                text = text.slice(1);
++            }
++            if (options.chars) {
++                options.chars(text);
++            }
++            if (hasEndTag) {
++                const endTagLength = endTagEnd - endTagStart + 1;
++                advance(endTagEnd + 1);
++                parseEndTag(stackedTag, index - endTagLength, index);
++            }
++            else {
++                advance(html.length);
++                parseEndTag(stackedTag, index, index);
++            }
+         }
+         if (html === last) {
+             options.chars && options.chars(html);
+diff --git a/node_modules/vue/dist/vue.esm.js b/node_modules/vue/dist/vue.esm.js
+index cff45cd..d6f4fc9 100644
+--- a/node_modules/vue/dist/vue.esm.js
++++ b/node_modules/vue/dist/vue.esm.js
+@@ -9616,28 +9616,36 @@ function parseHTML(html, options) {
+             }
+         }
+         else {
+-            var endTagLength_1 = 0;
+             var stackedTag_1 = lastTag.toLowerCase();
+-            var reStackedTag = reCache[stackedTag_1] ||
+-                (reCache[stackedTag_1] = new RegExp('([\\s\\S]*?)(</' + stackedTag_1 + '[^>]*>)', 'i'));
+-            var rest = html.replace(reStackedTag, function (all, text, endTag) {
+-                endTagLength_1 = endTag.length;
+-                if (!isPlainTextElement(stackedTag_1) && stackedTag_1 !== 'noscript') {
+-                    text = text
+-                        .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-                        .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
+-                }
+-                if (shouldIgnoreFirstNewline(stackedTag_1, text)) {
+-                    text = text.slice(1);
+-                }
+-                if (options.chars) {
+-                    options.chars(text);
+-                }
+-                return '';
+-            });
+-            index += html.length - rest.length;
+-            html = rest;
+-            parseEndTag(stackedTag_1, index - endTagLength_1, index);
++            var lowerHTML = html.toLowerCase();
++            var stackedTagClose = "</".concat(stackedTag_1);
++            var endTagStart = lowerHTML.indexOf(stackedTagClose);
++            var endTagEnd = endTagStart >= 0
++                ? html.indexOf('>', endTagStart + stackedTagClose.length)
++                : -1;
++            var hasEndTag = endTagStart >= 0 && endTagEnd >= 0;
++            var textEnd_1 = hasEndTag ? endTagStart : html.length;
++            var text = html.slice(0, textEnd_1);
++            if (!isPlainTextElement(stackedTag_1) && stackedTag_1 !== 'noscript') {
++                text = text
++                    .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++                    .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
++            }
++            if (shouldIgnoreFirstNewline(stackedTag_1, text)) {
++                text = text.slice(1);
++            }
++            if (options.chars) {
++                options.chars(text);
++            }
++            if (hasEndTag) {
++                var endTagLength_1 = endTagEnd - endTagStart + 1;
++                advance(endTagEnd + 1);
++                parseEndTag(stackedTag_1, index - endTagLength_1, index);
++            }
++            else {
++                advance(html.length);
++                parseEndTag(stackedTag_1, index, index);
++            }
+         }
+         if (html === last) {
+             options.chars && options.chars(html);
+diff --git a/node_modules/vue/dist/vue.js b/node_modules/vue/dist/vue.js
+index bafa6b2..17f8783 100644
+--- a/node_modules/vue/dist/vue.js
++++ b/node_modules/vue/dist/vue.js
+@@ -9613,28 +9613,36 @@
+               }
+           }
+           else {
+-              var endTagLength_1 = 0;
+               var stackedTag_1 = lastTag.toLowerCase();
+-              var reStackedTag = reCache[stackedTag_1] ||
+-                  (reCache[stackedTag_1] = new RegExp('([\\s\\S]*?)(</' + stackedTag_1 + '[^>]*>)', 'i'));
+-              var rest = html.replace(reStackedTag, function (all, text, endTag) {
+-                  endTagLength_1 = endTag.length;
+-                  if (!isPlainTextElement(stackedTag_1) && stackedTag_1 !== 'noscript') {
+-                      text = text
+-                          .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-                          .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
+-                  }
+-                  if (shouldIgnoreFirstNewline(stackedTag_1, text)) {
+-                      text = text.slice(1);
+-                  }
+-                  if (options.chars) {
+-                      options.chars(text);
+-                  }
+-                  return '';
+-              });
+-              index += html.length - rest.length;
+-              html = rest;
+-              parseEndTag(stackedTag_1, index - endTagLength_1, index);
++              var lowerHTML = html.toLowerCase();
++              var stackedTagClose = "</".concat(stackedTag_1);
++              var endTagStart = lowerHTML.indexOf(stackedTagClose);
++              var endTagEnd = endTagStart >= 0
++                  ? html.indexOf('>', endTagStart + stackedTagClose.length)
++                  : -1;
++              var hasEndTag = endTagStart >= 0 && endTagEnd >= 0;
++              var textEnd_1 = hasEndTag ? endTagStart : html.length;
++              var text = html.slice(0, textEnd_1);
++              if (!isPlainTextElement(stackedTag_1) && stackedTag_1 !== 'noscript') {
++                  text = text
++                      .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++                      .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
++              }
++              if (shouldIgnoreFirstNewline(stackedTag_1, text)) {
++                  text = text.slice(1);
++              }
++              if (options.chars) {
++                  options.chars(text);
++              }
++              if (hasEndTag) {
++                  var endTagLength_1 = endTagEnd - endTagStart + 1;
++                  advance(endTagEnd + 1);
++                  parseEndTag(stackedTag_1, index - endTagLength_1, index);
++              }
++              else {
++                  advance(html.length);
++                  parseEndTag(stackedTag_1, index, index);
++              }
+           }
+           if (html === last) {
+               options.chars && options.chars(html);
+diff --git a/node_modules/vue/packages/compiler-sfc/dist/compiler-sfc.js b/node_modules/vue/packages/compiler-sfc/dist/compiler-sfc.js
+index 91da3e0..a76909f 100644
+--- a/node_modules/vue/packages/compiler-sfc/dist/compiler-sfc.js
++++ b/node_modules/vue/packages/compiler-sfc/dist/compiler-sfc.js
+@@ -477,28 +477,36 @@ function parseHTML(html, options) {
+             }
+         }
+         else {
+-            let endTagLength = 0;
+             const stackedTag = lastTag.toLowerCase();
+-            const reStackedTag = reCache[stackedTag] ||
+-                (reCache[stackedTag] = new RegExp('([\\s\\S]*?)(</' + stackedTag + '[^>]*>)', 'i'));
+-            const rest = html.replace(reStackedTag, function (all, text, endTag) {
+-                endTagLength = endTag.length;
+-                if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
+-                    text = text
+-                        .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-                        .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
+-                }
+-                if (shouldIgnoreFirstNewline(stackedTag, text)) {
+-                    text = text.slice(1);
+-                }
+-                if (options.chars) {
+-                    options.chars(text);
+-                }
+-                return '';
+-            });
+-            index += html.length - rest.length;
+-            html = rest;
+-            parseEndTag(stackedTag, index - endTagLength, index);
++            const lowerHTML = html.toLowerCase();
++            const stackedTagClose = `</${stackedTag}`;
++            const endTagStart = lowerHTML.indexOf(stackedTagClose);
++            const endTagEnd = endTagStart >= 0
++                ? html.indexOf('>', endTagStart + stackedTagClose.length)
++                : -1;
++            const hasEndTag = endTagStart >= 0 && endTagEnd >= 0;
++            const textEnd = hasEndTag ? endTagStart : html.length;
++            let text = html.slice(0, textEnd);
++            if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
++                text = text
++                    .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++                    .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1');
++            }
++            if (shouldIgnoreFirstNewline(stackedTag, text)) {
++                text = text.slice(1);
++            }
++            if (options.chars) {
++                options.chars(text);
++            }
++            if (hasEndTag) {
++                const endTagLength = endTagEnd - endTagStart + 1;
++                advance(endTagEnd + 1);
++                parseEndTag(stackedTag, index - endTagLength, index);
++            }
++            else {
++                advance(html.length);
++                parseEndTag(stackedTag, index, index);
++            }
+         }
+         if (html === last) {
+             options.chars && options.chars(html);
+diff --git a/node_modules/vue/src/compiler/parser/html-parser.ts b/node_modules/vue/src/compiler/parser/html-parser.ts
+index 29acbfc..c4b3e41 100644
+--- a/node_modules/vue/src/compiler/parser/html-parser.ts
++++ b/node_modules/vue/src/compiler/parser/html-parser.ts
+@@ -165,32 +165,36 @@ export function parseHTML(html, options: HTMLParserOptions) {
+         options.chars(text, index - text.length, index)
+       }
+     } else {
+-      let endTagLength = 0
+       const stackedTag = lastTag.toLowerCase()
+-      const reStackedTag =
+-        reCache[stackedTag] ||
+-        (reCache[stackedTag] = new RegExp(
+-          '([\\s\\S]*?)(</' + stackedTag + '[^>]*>)',
+-          'i'
+-        ))
+-      const rest = html.replace(reStackedTag, function (all, text, endTag) {
+-        endTagLength = endTag.length
+-        if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
+-          text = text
+-            .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+-            .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1')
+-        }
+-        if (shouldIgnoreFirstNewline(stackedTag, text)) {
+-          text = text.slice(1)
+-        }
+-        if (options.chars) {
+-          options.chars(text)
+-        }
+-        return ''
+-      })
+-      index += html.length - rest.length
+-      html = rest
+-      parseEndTag(stackedTag, index - endTagLength, index)
++      const lowerHTML = html.toLowerCase()
++      const stackedTagClose = `</${stackedTag}`
++      const endTagStart = lowerHTML.indexOf(stackedTagClose)
++      const endTagEnd =
++        endTagStart >= 0
++          ? html.indexOf('>', endTagStart + stackedTagClose.length)
++          : -1
++      const hasEndTag = endTagStart >= 0 && endTagEnd >= 0
++      const textEnd = hasEndTag ? endTagStart : html.length
++      let text = html.slice(0, textEnd)
++      if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
++        text = text
++          .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
++          .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1')
++      }
++      if (shouldIgnoreFirstNewline(stackedTag, text)) {
++        text = text.slice(1)
++      }
++      if (options.chars) {
++        options.chars(text)
++      }
++      if (hasEndTag) {
++        const endTagLength = endTagEnd - endTagStart + 1
++        advance(endTagEnd + 1)
++        parseEndTag(stackedTag, index - endTagLength, index)
++      } else {
++        advance(html.length)
++        parseEndTag(stackedTag, index, index)
++      }
+     }
+ 
+     if (html === last) {

@@ -31,7 +31,6 @@ const conditionalComment = /^<!\[/
 
 // Special Elements (can contain anything)
 export const isPlainTextElement = makeMap('script,style,textarea', true)
-const reCache = {}
 
 const decodingMap = {
   '&lt;': '<',
@@ -165,32 +164,38 @@ export function parseHTML(html, options: HTMLParserOptions) {
         options.chars(text, index - text.length, index)
       }
     } else {
-      let endTagLength = 0
       const stackedTag = lastTag.toLowerCase()
-      const reStackedTag =
-        reCache[stackedTag] ||
-        (reCache[stackedTag] = new RegExp(
-          '([\\s\\S]{0,65536}?)(</' + stackedTag + '[^>]*>)',
-          'i'
-        ))
-      const rest = html.replace(reStackedTag, function (all, text, endTag) {
-        endTagLength = endTag.length
-        if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
-          text = text
-            .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
-            .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1')
-        }
-        if (shouldIgnoreFirstNewline(stackedTag, text)) {
-          text = text.slice(1)
-        }
-        if (options.chars) {
-          options.chars(text)
-        }
-        return ''
-      })
-      index += html.length - rest.length
-      html = rest
-      parseEndTag(stackedTag, index - endTagLength, index)
+      const lowerHTML = html.toLowerCase()
+      const stackedTagClose = `</${stackedTag}`
+      const endTagStart = lowerHTML.indexOf(stackedTagClose)
+      const endTagEnd =
+        endTagStart >= 0
+          ? html.indexOf('>', endTagStart + stackedTagClose.length)
+          : -1
+      const hasEndTag = endTagStart >= 0 && endTagEnd >= 0
+      const textEnd = hasEndTag ? endTagStart : html.length
+      let text = html.slice(0, textEnd)
+
+      if (!isPlainTextElement(stackedTag) && stackedTag !== 'noscript') {
+        text = text
+          .replace(/<!\--([\s\S]*?)-->/g, '$1') // #7298
+          .replace(/<!\[CDATA\[([\s\S]*?)]]>/g, '$1')
+      }
+      if (shouldIgnoreFirstNewline(stackedTag, text)) {
+        text = text.slice(1)
+      }
+      if (options.chars) {
+        options.chars(text)
+      }
+
+      if (hasEndTag) {
+        const endTagLength = endTagEnd - endTagStart + 1
+        advance(endTagEnd + 1)
+        parseEndTag(stackedTag, index - endTagLength, index)
+      } else {
+        advance(html.length)
+        parseEndTag(stackedTag, index, index)
+      }
     }
 
     if (html === last) {
